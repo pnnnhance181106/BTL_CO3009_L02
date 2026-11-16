@@ -28,7 +28,6 @@ static void update_lcd_display(void) {
         snprintf(line1, sizeof(line1), "SET AMBER: %02ds  ", temp_amber);
     }
 
-    // Dòng 2 hiển thị trực quan tổng quan 3 màu
     snprintf(line2, sizeof(line2), "R:%02d  G:%02d  A:%02d ", temp_red, temp_green, temp_amber);
 
     lcd_set_cursor(0, 0);
@@ -38,20 +37,18 @@ static void update_lcd_display(void) {
 }
 
 void fsm_tuning_run(void) {
-    // Nháy đèn màu đang chọn mỗi 500ms để quan sát trực quan
     blink_tick++;
-    if (blink_tick >= 25) { // 25 x 20ms = 500ms
+    if (blink_tick >= 25) {
         blink_tick = 0;
         blink_state = !blink_state;
     }
 
-    // 1. Khởi tạo khi mới vào TUNING
     if (status == TUNING_INIT) {
         button_clear_flags();
         temp_red   = time_red;
         temp_green = time_green;
         temp_amber = time_amber;
-        cur_mode = 0; // Mặc định chỉnh Red trước
+        cur_mode = 0;
         blink_tick = 0;
         blink_state = 1;
         status = TUNING_RED;
@@ -61,7 +58,7 @@ void fsm_tuning_run(void) {
 
     if (status < TUNING_RED) return;
 
-    // 2. Điều khiển đèn LED an toàn: Tuyến 2 luôn ĐỎ, Tuyến 1 nháy màu đang chọn
+    // 2. Chon den
     TrafficColor_t cur_color = LIGHT_RED;
     if (cur_mode == 1) cur_color = LIGHT_GREEN;
     else if (cur_mode == 2) cur_color = LIGHT_YELLOW;
@@ -69,29 +66,29 @@ void fsm_tuning_run(void) {
     traffic_set(1, blink_state ? cur_color : LIGHT_OFF);
     traffic_set(2, LIGHT_RED);
 
-    // 3. Xử lý Nút 1: Chuyển màu cần chỉnh
+    // 3. Nut 1: chuyen mau
     if (isButtonPressed(1)) {
         cur_mode = (cur_mode + 1) % 3;
         update_lcd_display();
     }
 
-    // 4. Xử lý Nút 2 (Tăng) & Nút 3 (Giảm)
+    // 4. Nut 2 tang, nut 3 giam
     uint8_t inc = isButtonPressed(2) || isButtonLongPressed(2);
     uint8_t dec = isButtonPressed(3) || isButtonLongPressed(3);
 
     if (inc) {
-        if (cur_mode == 0) { // Chỉnh RED -> Tăng RED và GREEN
+        if (cur_mode == 0) {
             if (temp_red < MAX_TIME) {
                 temp_red++;
                 temp_green++;
             }
-        } else if (cur_mode == 1) { // Chỉnh GREEN -> Tăng GREEN và RED
+        } else if (cur_mode == 1) {
             if (temp_red < MAX_TIME) {
                 temp_green++;
                 temp_red = temp_green + temp_amber;
             }
-        } else if (cur_mode == 2) { // Chỉnh AMBER -> Tăng AMBER và RED
-            if (temp_red < MAX_TIME && temp_amber < 10) { // Giới hạn vàng tối đa 10s
+        } else if (cur_mode == 2) {
+            if (temp_red < MAX_TIME && temp_amber < 10) {
                 temp_amber++;
                 temp_red = temp_green + temp_amber;
             }
@@ -100,17 +97,17 @@ void fsm_tuning_run(void) {
     }
 
     if (dec) {
-        if (cur_mode == 0) { // Chỉnh RED -> Giảm RED và GREEN
+        if (cur_mode == 0) {
             if (temp_green > MIN_TIME) {
                 temp_red--;
                 temp_green--;
             }
-        } else if (cur_mode == 1) { // Chỉnh GREEN
+        } else if (cur_mode == 1) {
             if (temp_green > MIN_TIME) {
                 temp_green--;
                 temp_red = temp_green + temp_amber;
             }
-        } else if (cur_mode == 2) { // Chỉnh AMBER
+        } else if (cur_mode == 2) {
             if (temp_amber > MIN_TIME) {
                 temp_amber--;
                 temp_red = temp_green + temp_amber;
@@ -119,12 +116,12 @@ void fsm_tuning_run(void) {
         update_lcd_display();
     }
 
-    // 5. Xử lý Nút 0: Lưu giá trị và quay về chế độ AUTO
+    // 5. Nut 0: luu va ve auto
     if (isButtonPressed(0)) {
         time_red   = temp_red;
         time_green = temp_green;
         time_amber = temp_amber;
         button_clear_flags();
-        status = INIT; // Chuyển về AUTO chạy chu kỳ mới
+        status = INIT;
     }
 }

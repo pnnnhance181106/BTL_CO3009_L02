@@ -27,14 +27,14 @@ void button_reading(void) {
                 stable_state[i] = reg2[i];
                 if (stable_state[i] == PRESSED_STATE) {
                     flag_pressed[i] = 1;
-                    hold_counter[i] = 100; // 100 * 10ms = 1000ms bắt đầu nhấn giữ
+                    hold_counter[i] = 100; // 1s
                 }
             } else if (stable_state[i] == PRESSED_STATE) {
                 if (hold_counter[i] > 0) {
                     hold_counter[i]--;
                     if (hold_counter[i] == 0) {
                         flag_long_pressed[i] = 1;
-                        hold_counter[i] = 20; // Lặp lại mỗi 200ms khi giữ tiếp
+                        hold_counter[i] = 20; // 200ms
                     }
                 }
             }

@@ -13,7 +13,7 @@ void display_env_task(void) {
     else           snprintf(body, sizeof(body), "DHT20 error");
     snprintf(line, sizeof(line), "%-16.16s", body);
 
-    if (strcmp(line, last) != 0) {          /* chỉ ghi I2C khi nội dung đổi */
+    if (strcmp(line, last) != 0) {
         lcd_set_cursor(1, 0);
         lcd_print_str(line);
         strcpy(last, line);

@@ -5,9 +5,6 @@
 #include "traffic_light.h"
 #include "lcd.h"
 
-/* Với time_red = time_green + time_amber:
- *   Tuyến 1: GREEN(time_green) -> AMBER(time_amber) -> RED(time_red)
- *   Tuyến 2 lệch pha tương ứng, không bao giờ cùng xanh. */
 void fsm_automatic_run(void) {
     switch (status) {
         case INIT:
@@ -16,7 +13,7 @@ void fsm_automatic_run(void) {
             traffic_set(2, LIGHT_RED);
             lcd_set_cursor(0, 0);
             lcd_print_str("MODE: AUTO      ");
-            setTimer(0, 1000);              /* all-red 1 s cho an toàn */
+            setTimer(0, 1000);
             status = AUTO_ALL_RED;
             break;
 
@@ -67,9 +64,8 @@ void fsm_automatic_run(void) {
             break;
     }
 
-    /* Nút 0: AUTO -> MANUAL */
     if (status < MAN_INIT && status != INIT && isButtonPressed(0)) {
-    button_clear_flags(); // Xóa sạch cờ ngay khi bắt được sự kiện chuyển mode
-    status = MAN_INIT;
-}
+        button_clear_flags();
+        status = MAN_INIT;
+    }
 }

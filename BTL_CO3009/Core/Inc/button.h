@@ -8,6 +8,6 @@
 void button_reading(void);
 uint8_t isButtonPressed(uint8_t index);
 uint8_t isButtonLongPressed(uint8_t index);
-void    button_clear_flags(void); /* gọi khi đổi chế độ để bỏ các lần nhấn cũ */
+void    button_clear_flags(void);
 
 #endif /* INC_BUTTON_H_ */

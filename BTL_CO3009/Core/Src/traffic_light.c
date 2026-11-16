@@ -6,10 +6,10 @@ void traffic_set(uint8_t way, TrafficColor_t color) {
     GPIO_PinState bitB = GPIO_PIN_RESET;
 
     switch (color) {
-        case LIGHT_OFF:    bitA = GPIO_PIN_RESET; bitB = GPIO_PIN_RESET; break; // (0, 0) là TẮT
-        case LIGHT_YELLOW: bitA = GPIO_PIN_RESET; bitB = GPIO_PIN_SET;   break; // (0, 1) là VÀNG
-        case LIGHT_GREEN:  bitA = GPIO_PIN_SET;   bitB = GPIO_PIN_RESET; break; // (1, 0) là XANH
-        case LIGHT_RED:    bitA = GPIO_PIN_SET;   bitB = GPIO_PIN_SET;   break; // (1, 1) là ĐỎ
+        case LIGHT_OFF:    bitA = GPIO_PIN_RESET; bitB = GPIO_PIN_RESET; break;
+        case LIGHT_YELLOW: bitA = GPIO_PIN_RESET; bitB = GPIO_PIN_SET;   break;
+        case LIGHT_GREEN:  bitA = GPIO_PIN_SET;   bitB = GPIO_PIN_RESET; break;
+        case LIGHT_RED:    bitA = GPIO_PIN_SET;   bitB = GPIO_PIN_SET;   break;
         default: break;
     }
 

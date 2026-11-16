@@ -77,7 +77,7 @@ static void led_task(void)
     HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
 }
 
-/* Chọn máy trạng thái theo status: AUTO (<10), MANUAL (10..19), TUNING (>=20) */
+/* Chon may trang thai theo status: AUTO (<10), MANUAL (10..19), TUNING (>=20) */
 static void fsm_run(void)
 {
     if (status < MAN_INIT)          fsm_automatic_run();
@@ -122,12 +122,12 @@ int main(void)
   dht20_init();
 
   SCH_Init();
-  SCH_Add_Task(button_reading, 0, 1);       // Đọc nút mỗi 10 ms
-  SCH_Add_Task(timer_run, 0, 1);            // Software timer mỗi 10 ms
-  SCH_Add_Task(fsm_run, 0, 2);              // Máy trạng thái mỗi 20 ms (khớp blink của fsm_tuning)
-  SCH_Add_Task(dht20_update_task, 50, 50);  // DHT20: đo mỗi 500 ms (2 pha => cập nhật mỗi 1 s)
-  SCH_Add_Task(display_env_task, 55, 50);   // Hiển thị T/H lên LCD dòng 2
-  SCH_Add_Task(led_task, 50, 50);           // LD2 nháy 500 ms (báo hệ thống còn sống)
+  SCH_Add_Task(button_reading, 0, 1);
+  SCH_Add_Task(timer_run, 0, 1);
+  SCH_Add_Task(fsm_run, 0, 2);
+  SCH_Add_Task(dht20_update_task, 50, 50);
+  SCH_Add_Task(display_env_task, 55, 50);
+  SCH_Add_Task(led_task, 50, 50);
 
   HAL_TIM_Base_Start_IT(&htim2);
   HAL_Delay(150);

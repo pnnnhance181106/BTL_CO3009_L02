@@ -5,7 +5,7 @@
 
 extern int timer_flag[NUM_TIMERS];
 
-void setTimer(int index, int duration_ms); /* làm tròn xuống bội của 10 ms, tối thiểu 1 tick */
-void timer_run(void);                      /* đăng ký vào scheduler, chu kỳ 1 tick (10 ms) */
+void setTimer(int index, int duration_ms);
+void timer_run(void);
 
 #endif /* INC_SOFTWARE_TIMER_H_ */
