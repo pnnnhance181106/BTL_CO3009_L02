@@ -23,6 +23,16 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "scheduler.h"
+#include "global.h"
+#include "button.h"
+#include "traffic_light.h"
+#include "lcd.h"
+#include "dht20.h"
+#include "fsm_tuning.h"
+#include "fsm_automatic.h"
+#include "fsm_manual.h"
+#include "software_timer.h"
+#include "display.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -62,7 +72,18 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+static void led_task(void)
+{
+    HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
+}
 
+/* Chọn máy trạng thái theo status: AUTO (<10), MANUAL (10..19), TUNING (>=20) */
+static void fsm_run(void)
+{
+    if (status < MAN_INIT)          fsm_automatic_run();
+    else if (status < TUNING_INIT)  fsm_manual_run();
+    else                            fsm_tuning_run();
+}
 /* USER CODE END 0 */
 
 /**
@@ -97,8 +118,20 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+  lcd_init();
+  dht20_init();
+
   SCH_Init();
+  SCH_Add_Task(button_reading, 0, 1);       // Đọc nút mỗi 10 ms
+  SCH_Add_Task(timer_run, 0, 1);            // Software timer mỗi 10 ms
+  SCH_Add_Task(fsm_run, 0, 2);              // Máy trạng thái mỗi 20 ms (khớp blink của fsm_tuning)
+  SCH_Add_Task(dht20_update_task, 50, 50);  // DHT20: đo mỗi 500 ms (2 pha => cập nhật mỗi 1 s)
+  SCH_Add_Task(display_env_task, 55, 50);   // Hiển thị T/H lên LCD dòng 2
+  SCH_Add_Task(led_task, 50, 50);           // LD2 nháy 500 ms (báo hệ thống còn sống)
+
   HAL_TIM_Base_Start_IT(&htim2);
+  HAL_Delay(150);
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -108,6 +141,8 @@ int main(void)
     /* USER CODE END WHILE */
 	  SCH_Dispatch_Tasks();
     /* USER CODE BEGIN 3 */
+    
+
   }
   /* USER CODE END 3 */
 }
@@ -202,9 +237,9 @@ static void MX_TIM2_Init(void)
 
   /* USER CODE END TIM2_Init 1 */
   htim2.Instance = TIM2;
-  htim2.Init.Prescaler = 7999;
+  htim2.Init.Prescaler = 6399;
   htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 9;
+  htim2.Init.Period = 99;
   htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
   if (HAL_TIM_Base_Init(&htim2) != HAL_OK)
@@ -305,19 +340,19 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin : BTN_3_Pin */
   GPIO_InitStruct.Pin = BTN_3_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(BTN_3_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : BTN_1_Pin BTN_2_Pin */
   GPIO_InitStruct.Pin = BTN_1_Pin|BTN_2_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pin : BTN_4_Pin */
   GPIO_InitStruct.Pin = BTN_4_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(BTN_4_GPIO_Port, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/

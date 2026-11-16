@@ -9,6 +9,7 @@
 static int16_t SCH_head = SCH_NULL_INDEX; //task dau tien
 static volatile uint32_t SCH_pendingTicks = 0; //so tick chua duoc dispatcher xu ly
 static sTask SCH_tasks_G[SCH_MAX_TASKS];
+static uint32_t SCH_idCounter = 0;            //bo dem ID duy nhat, tranh xoa nham task khi slot duoc dung lai
 
 
 void SCH_Update(void) {
@@ -116,7 +117,9 @@ uint32_t SCH_Add_Task(
     uint32_t queueDelay = DELAY + SCH_pendingTicks;
 
     SCH_tasks_G[index].Period = PERIOD;
-    SCH_tasks_G[index].TaskID = index;
+    uint32_t newId = ++SCH_idCounter;
+    if (newId == SCH_INVALID_TASK_ID) { SCH_idCounter = 1; newId = 1; }
+    SCH_tasks_G[index].TaskID = newId;
     SCH_tasks_G[index].Next = SCH_NULL_INDEX;
     SCH_tasks_G[index].pTask = pFunction;
 
@@ -124,7 +127,7 @@ uint32_t SCH_Add_Task(
 
     __set_PRIMASK(primask);
 
-    return index;
+    return newId;
 }
 
 
@@ -198,33 +201,35 @@ void SCH_Dispatch_Tasks(void)
 
 uint8_t SCH_Delete_Task(uint32_t taskID)
 {
-    // Kiem tra Task ID co hop le khong
-    if (taskID >= SCH_MAX_TASKS) {
+    if (taskID == SCH_INVALID_TASK_ID) {
         return 0;
     }
 
-    // Kiem tra task co ton tai khong
+    // Khoa ngat de tranh ISR thay doi hang doi
     uint32_t primask = __get_PRIMASK();
     __disable_irq();
 
-    if (SCH_tasks_G[taskID].pTask == NULL) {
-    	__set_PRIMASK(primask);
+    // Tim slot theo TaskID (toi da SCH_MAX_TASKS phan tu)
+    int16_t slot = SCH_NULL_INDEX;
+    for (uint32_t i = 0; i < SCH_MAX_TASKS; i++) {
+        if (SCH_tasks_G[i].pTask != NULL && SCH_tasks_G[i].TaskID == taskID) {
+            slot = (int16_t)i;
+            break;
+        }
+    }
+    if (slot == SCH_NULL_INDEX) {
+        __set_PRIMASK(primask);
         return 0;
     }
 
-    // Tam khoa ngat de tranh ISR thay doi task
+    SCH_Queue_Remove(slot);
 
-    // Xoa thong tin task
-    SCH_Queue_Remove((int16_t)taskID);
+    SCH_tasks_G[slot].pTask = NULL;
+    SCH_tasks_G[slot].Delay = 0;
+    SCH_tasks_G[slot].Period = 0;
+    SCH_tasks_G[slot].TaskID = SCH_INVALID_TASK_ID;
+    SCH_tasks_G[slot].Next = SCH_NULL_INDEX;
 
-    SCH_tasks_G[taskID].pTask = NULL;
-    SCH_tasks_G[taskID].Delay = 0;
-    SCH_tasks_G[taskID].Period = 0;
-    SCH_tasks_G[taskID].TaskID = SCH_INVALID_TASK_ID;
-    SCH_tasks_G[taskID].Next = SCH_NULL_INDEX;
-    // Khoi phuc trang thai ngat ban dau
     __set_PRIMASK(primask);
-
     return 1;
 }
-
