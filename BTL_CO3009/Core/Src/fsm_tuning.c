@@ -3,6 +3,7 @@
 #include "button.h"
 #include "traffic_light.h"
 #include "lcd.h"
+#include "display.h"
 #include <stdio.h>
 
 #define MAX_TIME 99
@@ -123,5 +124,6 @@ void fsm_tuning_run(void) {
         time_amber = temp_amber;
         button_clear_flags();
         status = INIT;
+        display_env_invalidate();
     }
 }
